@@ -1,0 +1,32 @@
+<% content_for :title, 'Library' %>
+<div class="page-header">
+  <h1>Library <small><%= pluralize(@crafts.size, 'saved craft') %></small></h1>
+</div>
+
+<% if @crafts.empty? %>
+  <div class="well text-center">
+    <p class="lead">Nothing saved yet.</p>
+    <%= link_to 'Open the workshop', root_path, class: 'btn btn-primary' %>
+  </div>
+<% else %>
+  <table class="table table-hover">
+    <thead>
+      <tr><th scope="col">Title</th><th scope="col">Output</th><th scope="col">Steps</th><th scope="col">Saved</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      <% @crafts.each do |craft| %>
+        <tr>
+          <td><%= link_to craft.title, craft %></td>
+          <td><%= truncate(craft.output, length: 60) %></td>
+          <td><%= craft.craft_pipeline.active_steps.length %></td>
+          <td><%= time_ago_in_words(craft.created_at) %> ago</td>
+          <td class="text-right">
+            <%= link_to 'Open in workshop', root_path(from: craft.id), class: 'btn btn-default btn-xs' %>
+            <%= button_to 'Delete', craft_path(craft), method: :delete, form_class: 'inline-form',
+                          class: 'btn btn-danger btn-xs', data: { confirm: "Delete “#{craft.title}”?" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

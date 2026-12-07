@@ -1,19 +1,10 @@
 Rails.application.routes.draw do
-  
-  # set the index page/ root url
-  # this means that the index page is whatever is attached to the Pages controller
-  # home method
-  root 'pages#home'
+  root 'workshop#show'
+  post 'workshop', to: 'workshop#update', as: :workshop
 
-  get 'pages/home'
+  resources :crafts, only: [:index, :show, :create, :destroy]
+  get 'compare', to: 'comparisons#show', as: :compare
 
-  post 'pages/home' do
-    # call PagesController.home from pages_controller.rb
-  end
-
-  get 'pages/about'
-
-  get 'pages/contact'
-
-  # For details on the DSL available within this file, see http://guides.rubyonrails.org/routing.html
+  get 'about', to: 'pages#about', as: :about
+  get 'contact', to: 'pages#contact', as: :contact
 end

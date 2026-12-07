@@ -1,0 +1,11 @@
+shout:
+  title: Shout
+  input: hello
+  pipeline: '{"version":1,"cursor":2,"steps":[{"op":"upcase"},{"op":"append","arg":"!"}]}'
+  output: HELLO!
+
+whisper:
+  title: Whisper
+  input: HELLO
+  pipeline: '{"version":1,"cursor":1,"steps":[{"op":"downcase"}]}'
+  output: hello

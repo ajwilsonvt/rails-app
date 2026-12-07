@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# One-command local launch: prepares env, gems and database, then starts the
+# server and opens the browser. Usage: bin/dev [--dry-run]
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+DRY_RUN=false
+[ "${1:-}" = "--dry-run" ] && DRY_RUN=true
+
+run() {
+  echo "+ $*"
+  if [ "$DRY_RUN" = false ]; then "$@"; fi
+}
+
+if [ ! -f .env ]; then
+  echo "Creating .env with a fresh SECRET_KEY_BASE (git-ignored)"
+  if [ "$DRY_RUN" = false ]; then
+    umask 077
+    printf 'SECRET_KEY_BASE=%s\nPORT=3000\n' "$(ruby -rsecurerandom -e 'print SecureRandom.hex(64)')" > .env
+  fi
+fi
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
+PORT="${PORT:-3000}"
+
+bundle check >/dev/null 2>&1 || run bundle install
+if [ -f db/development.sqlite3 ]; then
+  run bin/rails db:migrate
+else
+  run bin/rails db:setup
+fi
+
+URL="http://localhost:${PORT}"
+if [ "$DRY_RUN" = false ]; then
+  ( sleep 3; command -v open >/dev/null && open "$URL" || xdg-open "$URL" >/dev/null 2>&1 || true ) &
+fi
+echo "String Workshop: $URL"
+run bin/rails server -p "$PORT"

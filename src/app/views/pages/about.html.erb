@@ -1,11 +1,24 @@
-<!-- links to other views -->
-<ul class="nav nav-tabs">
-  <li><a href="/pages/home">home</a></li>
-  <li class="active"><a href="#">about</a></li>
-  <li><a href="/pages/contact">contact</a></li>
-</ul>
+<% content_for :title, 'About' %>
+<div class="page-header"><h1>About</h1></div>
 
-<div class="container">
-  <br>
-  <p>this is the about page!</p>
-</div>
+<p class="lead">
+  String Workshop builds small text transformations out of simple steps. Every step is previewed,
+  every change can be undone, and finished results are saved to a library.
+</p>
+<p>
+  The transformations come from <code>string_craft</code>, a pure-Ruby gem developed alongside this app.
+  The app only stores steps and renders previews; the gem decides what each operation does.
+</p>
+
+<h2>Operations</h2>
+<table class="table">
+  <thead><tr><th scope="col">Operation</th><th scope="col">Argument</th></tr></thead>
+  <tbody>
+    <% @operations.each do |operation| %>
+      <tr>
+        <td><%= operation.label %></td>
+        <td><%= { none: '—', text: 'text, up to 50 characters', count: 'a whole number' }.fetch(operation.argument_kind) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

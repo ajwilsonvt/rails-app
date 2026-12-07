@@ -1,0 +1,36 @@
+// Workshop-specific styling on top of Bootstrap 3.
+$craft-mark: #fcf8e3;
+
+.craft-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: $craft-mark;
+  padding: 0 2px;
+}
+
+.preview-table td:first-child {
+  width: 2.5em;
+  color: $gray-light;
+}
+
+.output-line {
+  margin-top: $line-height-computed;
+}
+
+.inline-form {
+  display: inline-block;
+}
+
+.compare-form {
+  margin-bottom: $line-height-computed;
+
+  label {
+    margin: 0 4px 0 12px;
+  }
+}
+
+.site-footer {
+  margin-top: $line-height-computed * 2;
+  padding: $line-height-computed 15px;
+  border-top: 1px solid $gray-lighter;
+}

@@ -38,8 +38,8 @@ gem 'jbuilder', '~> 2.5'
 # Use Capistrano for deployment
 # gem 'capistrano-rails', group: :development
 
-# Use StringAppender from custom sample_gem
-gem 'sample_gem', '0.1.0', :path => '../sample_gem/lib/sample_gem'
+# Local text-transformation library, developed alongside the app
+gem 'string_craft', path: '../gems/string_craft'
 
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console

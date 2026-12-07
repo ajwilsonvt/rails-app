@@ -1,7 +1,16 @@
-# This file should contain all the record creation needed to seed the database with its default values.
-# The data can then be loaded with the rails db:seed command (or created alongside the database with db:setup).
-#
-# Examples:
-#
-#   movies = Movie.create([{ name: 'Star Wars' }, { name: 'Lord of the Rings' }])
-#   Character.create(name: 'Luke', movie: movies.first)
+# Demo library: `bin/rails db:seed` (or bin/dev on first run) loads these.
+# Every craft is built through the gem, so the seeds double as usage examples.
+demos = [
+  ['Shouted greeting', '  hello, workshop  ', [[:trim], [:upcase], [:append, '!']]],
+  ['Headline from notes', 'release notes:   faster previews,  undo   and redo', [[:squeeze], [:titlecase], [:truncate, 30]]],
+  ['Emoji-safe mirror', "café \u{1F44B}\u{1F3FD} résumé", [[:reverse]]],
+  ['Quoted', 'measure twice, cut once', [[:prepend, "“"], [:append, "”"]]]
+]
+
+demos.each do |title, input, steps|
+  pipeline = steps.inject(StringCraft::Pipeline.new) { |p, (name, argument)| p.add(name, argument) }
+  Craft.find_or_create_by!(title: title) do |craft|
+    craft.input = input
+    craft.pipeline = pipeline.to_h
+  end
+end
