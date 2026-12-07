@@ -1,10 +1,10 @@
 <%# Renders a StringCraft preview: the input, every active step's result, and the output. %>
-<table class="table table-condensed preview-table">
+<table>
   <thead>
     <tr><th scope="col">#</th><th scope="col">Step</th><th scope="col">Result</th></tr>
   </thead>
   <tbody>
-    <tr class="text-muted">
+    <tr class="muted">
       <td>0</td><td>Input</td><td><%= visible_text(preview.input) %></td>
     </tr>
     <% preview.stages.each_with_index do |stage, index| %>

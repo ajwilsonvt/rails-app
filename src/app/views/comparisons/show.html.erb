@@ -1,46 +1,29 @@
 <% content_for :title, 'Compare' %>
-<div class="page-header">
-  <h1>Compare <small>two saved outputs side by side</small></h1>
-</div>
+<h1>Compare</h1>
 
 <% if @crafts.size < 2 %>
-  <div class="well text-center">
-    <p class="lead">Save at least two crafts to compare them.</p>
-    <%= link_to 'Open the workshop', root_path, class: 'btn btn-primary' %>
-  </div>
+  <p class="empty">Save at least two versions to compare them. <%= link_to 'Open the workshop', root_path %></p>
 <% else %>
-  <%= form_tag compare_path, method: :get, class: 'form-inline compare-form' do %>
-    <%= label_tag :left, 'Left' %>
-    <%= select_tag :left, options_from_collection_for_select(@crafts, :id, :title, @left && @left.id), class: 'form-control' %>
-    <%= label_tag :right, 'Right' %>
-    <%= select_tag :right, options_from_collection_for_select(@crafts, :id, :title, @right && @right.id), class: 'form-control' %>
-    <%= submit_tag 'Compare', name: nil, class: 'btn btn-primary' %>
+  <%= form_with url: compare_path, method: :get, class: 'row' do %>
+    <%= label_tag :left, 'From' %>
+    <%= select_tag :left, options_from_collection_for_select(@crafts, :id, :label, @left&.id) %>
+    <%= label_tag :right, 'To' %>
+    <%= select_tag :right, options_from_collection_for_select(@crafts, :id, :label, @right&.id) %>
+    <%= submit_tag 'Compare', name: nil, class: 'primary' %>
   <% end %>
 
-  <% if @comparison %>
-    <div class="row">
-      <% [@left, @right].each do |craft| %>
-        <div class="col-sm-6">
-          <div class="panel panel-default">
-            <div class="panel-heading"><h2 class="panel-title"><%= link_to craft.title, craft %></h2></div>
-            <div class="panel-body"><%= visible_text(craft.output) %></div>
-          </div>
-        </div>
-      <% end %>
-    </div>
+  <% if @diff_error %>
+    <p class="error" role="alert"><%= @diff_error %></p>
+  <% elsif @diff %>
+    <section class="panel">
+      <h2>Changes</h2>
+      <p class="summary"><%= @diff.summary %></p>
+      <% if @diff.note %><p class="muted"><%= @diff.note %></p><% end %>
+      <div class="diff"><%= diff_markup(@diff) %></div>
+    </section>
 
-    <p class="lead">
-      <% if @comparison.identical? %>
-        <span class="label label-success">Identical</span> Both outputs are exactly the same.
-      <% else %>
-        <span class="label label-warning">Different</span>
-        They share the first <%= pluralize(@comparison.common_prefix_length, 'character') %>
-        and the last <%= pluralize(@comparison.common_suffix_length, 'character') %>.
-      <% end %>
-    </p>
-
-    <table class="table table-striped">
-      <thead><tr><th scope="col">Measure</th><th scope="col">Left</th><th scope="col">Right</th></tr></thead>
+    <table>
+      <thead><tr><th scope="col">Measure</th><th scope="col"><%= @left.label %></th><th scope="col"><%= @right.label %></th></tr></thead>
       <tbody>
         <% @comparison.measures.each do |measure| %>
           <tr><td><%= measure.label %></td><td><%= measure.left %></td><td><%= measure.right %></td></tr>

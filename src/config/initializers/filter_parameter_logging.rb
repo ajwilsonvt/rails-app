@@ -1,4 +1,2 @@
-# Be sure to restart your server when you modify this file.
-
-# Configure sensitive parameters which will be filtered from the log file.
-Rails.application.config.filter_parameters += [:password]
+# The texts people type are theirs, so they stay out of the logs.
+Rails.application.config.filter_parameters += %i[input pipeline argument title]

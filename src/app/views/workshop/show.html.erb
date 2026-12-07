@@ -2,85 +2,74 @@
 <% pipeline = @workshop.pipeline %>
 <% preview = @workshop.preview %>
 
-<div class="page-header">
-  <h1>Workshop <small>shape a string one step at a time</small></h1>
-</div>
+<h1>Workshop</h1>
 
 <% if @workshop.error %>
-  <div class="alert alert-danger" role="alert"><%= @workshop.error %></div>
+  <p class="error" role="alert"><%= @workshop.error %></p>
 <% end %>
-<% if @craft && @craft.errors.any? %>
-  <div class="alert alert-danger" role="alert">
+<% if @craft&.errors&.any? %>
+  <div class="error" role="alert">
     <strong>Could not save:</strong>
     <ul><% @craft.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
   </div>
 <% end %>
 
-<%= form_tag workshop_path, method: :post, class: 'workshop-form' do %>
+<%= form_with url: workshop_path, method: :post, class: 'columns' do %>
   <%= hidden_field_tag :pipeline, @workshop.serialized_pipeline %>
 
-  <div class="row">
-    <div class="col-md-5">
-      <div class="panel panel-default">
-        <div class="panel-heading"><h2 class="panel-title">1. Text</h2></div>
-        <div class="panel-body">
-          <%= label_tag :input, 'Text to transform', class: 'sr-only' %>
-          <%= text_area_tag :input, @workshop.input, rows: 5, class: 'form-control', maxlength: Craft::MAX_INPUT_LENGTH,
-                            placeholder: 'Type or paste up to 1,000 characters' %>
-        </div>
-      </div>
+  <div>
+    <section class="panel">
+      <h2>1. Text</h2>
+      <%= label_tag :input, 'Text to transform', class: 'sr-only' %>
+      <%= text_area_tag :input, @workshop.input, rows: 5, maxlength: Craft::MAX_INPUT_LENGTH,
+                        placeholder: 'Type or paste up to 1,000 characters' %>
+    </section>
 
-      <div class="panel panel-default">
-        <div class="panel-heading"><h2 class="panel-title">2. Add a step</h2></div>
-        <div class="panel-body">
-          <div class="form-group">
-            <%= label_tag :operation, 'Operation' %>
-            <%= select_tag :operation,
-                  options_for_select(StringCraft::Registry.default.map { |op| [op.label, op.name, { 'data-argument' => op.argument_kind }] }),
-                  class: 'form-control js-operation' %>
-          </div>
-          <div class="form-group js-argument">
-            <%= label_tag :argument, 'Argument' %>
-            <%= text_field_tag :argument, nil, class: 'form-control', maxlength: StringCraft::Operation::MAX_TEXT_ARGUMENT,
-                               placeholder: 'Text for append/prepend, a number for truncate' %>
-          </div>
-          <%= button_tag name: 'command', value: 'add', class: 'btn btn-primary' do %>
-            <span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Add step
-          <% end %>
-          <div class="btn-group pull-right" role="group" aria-label="History">
-            <%= button_tag 'Undo', name: 'command', value: 'undo', class: 'btn btn-default', disabled: !pipeline.can_undo? %>
-            <%= button_tag 'Redo', name: 'command', value: 'redo', class: 'btn btn-default', disabled: !pipeline.can_redo? %>
-            <%= button_tag 'Reset', name: 'command', value: 'reset', class: 'btn btn-default', disabled: pipeline.steps.empty? %>
-          </div>
-        </div>
+    <section class="panel">
+      <h2>2. Add a step</h2>
+      <p>
+        <%= label_tag :operation, 'Operation' %>
+        <%= select_tag :operation,
+              options_for_select(StringCraft::Registry.default.map { |op| [op.label, op.name, { 'data-argument' => op.argument_kind }] }),
+              data: { operation: true } %>
+      </p>
+      <p data-argument-field>
+        <%= label_tag :argument, 'Argument' %>
+        <%= text_field_tag :argument, nil, maxlength: StringCraft::Operation::MAX_TEXT_ARGUMENT,
+                           placeholder: 'Text, or a number for truncate' %>
+      </p>
+      <div class="row">
+        <%= button_tag 'Add step', name: 'command', value: 'add', class: 'primary' %>
+        <%= button_tag 'Undo', name: 'command', value: 'undo', disabled: !pipeline.can_undo? %>
+        <%= button_tag 'Redo', name: 'command', value: 'redo', disabled: !pipeline.can_redo? %>
+        <%= button_tag 'Reset', name: 'command', value: 'reset', disabled: pipeline.steps.empty? %>
       </div>
-    </div>
+    </section>
+  </div>
 
-    <div class="col-md-7">
-      <div class="panel panel-default">
-        <div class="panel-heading"><h2 class="panel-title">3. Preview</h2></div>
-        <div class="panel-body">
-          <% if preview.nil? %>
-            <p class="text-muted">Fix the text above to see a preview.</p>
-          <% elsif pipeline.empty? %>
-            <p class="text-muted">No steps yet. Add one to see each stage of the transformation.</p>
-          <% else %>
-            <%= render 'shared/preview', preview: preview %>
-          <% end %>
-          <% if preview %>
-            <p class="lead output-line"><strong>Output:</strong> <%= visible_text(preview.output) %></p>
-          <% end %>
-        </div>
-      </div>
+  <div>
+    <section class="panel">
+      <h2>3. Preview</h2>
+      <% if preview.nil? %>
+        <p class="muted">Fix the text to see a preview.</p>
+      <% elsif pipeline.empty? %>
+        <p class="muted">No steps yet. Add one to see each stage of the transformation.</p>
+      <% else %>
+        <%= render 'shared/preview', preview: preview %>
+      <% end %>
+      <% if preview %>
+        <p class="output-line"><strong>Output:</strong> <%= visible_text(preview.output) %></p>
+      <% end %>
+    </section>
 
-      <div class="panel panel-default">
-        <div class="panel-heading"><h2 class="panel-title">4. Save to the library</h2></div>
-        <div class="panel-body form-inline">
-          <%= label_tag :title, 'Title', class: 'sr-only' %>
-          <%= text_field_tag :title, params[:title], class: 'form-control', maxlength: 80, placeholder: 'Title' %>
-          <%= button_tag 'Save', type: 'submit', formaction: crafts_path, class: 'btn btn-success' %>
-        </div>
+    <section class="panel">
+      <h2>4. Save a version</h2>
+      <p class="muted">Saving under an existing title adds its next version.</p>
+      <div class="row">
+        <%= label_tag :title, 'Title', class: 'sr-only' %>
+        <%= text_field_tag :title, params[:title] || @title, maxlength: 80, placeholder: 'Title' %>
+        <%= button_tag 'Save', type: 'submit', formaction: crafts_path %>
       </div>
-    </div>
+    </section>
   </div>
 <% end %>

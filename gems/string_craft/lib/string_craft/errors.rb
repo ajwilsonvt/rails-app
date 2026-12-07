@@ -10,4 +10,7 @@ module StringCraft
 
   # Serialized pipeline data is malformed or exceeds the limits.
   class InvalidPipeline < Error; end
+
+  # A text is too large to compare.
+  class DiffTooLarge < Error; end
 end

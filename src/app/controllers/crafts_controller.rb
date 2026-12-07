@@ -1,6 +1,6 @@
 class CraftsController < ApplicationController
   def index
-    @crafts = Craft.order(created_at: :desc).limit(200)
+    @titles = Craft.order(created_at: :desc, id: :desc).limit(500).group_by(&:title)
   end
 
   def show
@@ -11,15 +11,15 @@ class CraftsController < ApplicationController
     @workshop = CraftWorkshop.from_params(params)
     @craft = Craft.new(title: params[:title].to_s.strip, input: @workshop.input, pipeline: @workshop.pipeline.to_h)
     if @workshop.error.nil? && @craft.save
-      redirect_to @craft, notice: "Saved “#{@craft.title}”."
+      redirect_to @craft, notice: "Saved “#{@craft.label}”."
     else
-      render 'workshop/show', status: :unprocessable_entity
+      render 'workshop/show', status: :unprocessable_content
     end
   end
 
   def destroy
     craft = Craft.find(params[:id])
     craft.destroy
-    redirect_to crafts_path, notice: "Deleted “#{craft.title}”."
+    redirect_to crafts_path, notice: "Deleted “#{craft.label}”."
   end
 end

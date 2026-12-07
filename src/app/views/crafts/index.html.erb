@@ -1,30 +1,19 @@
 <% content_for :title, 'Library' %>
-<div class="page-header">
-  <h1>Library <small><%= pluralize(@crafts.size, 'saved craft') %></small></h1>
-</div>
+<h1>Library</h1>
 
-<% if @crafts.empty? %>
-  <div class="well text-center">
-    <p class="lead">Nothing saved yet.</p>
-    <%= link_to 'Open the workshop', root_path, class: 'btn btn-primary' %>
-  </div>
+<% if @titles.empty? %>
+  <p>Nothing saved yet. <%= link_to 'Open the workshop', root_path %></p>
 <% else %>
-  <table class="table table-hover">
-    <thead>
-      <tr><th scope="col">Title</th><th scope="col">Output</th><th scope="col">Steps</th><th scope="col">Saved</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
-    </thead>
+  <table>
+    <thead><tr><th scope="col">Title</th><th scope="col">Latest output</th><th scope="col">Versions</th><th scope="col">Saved</th></tr></thead>
     <tbody>
-      <% @crafts.each do |craft| %>
+      <% @titles.each do |title, versions| %>
+        <% latest = versions.max_by(&:version) %>
         <tr>
-          <td><%= link_to craft.title, craft %></td>
-          <td><%= truncate(craft.output, length: 60) %></td>
-          <td><%= craft.craft_pipeline.active_steps.length %></td>
-          <td><%= time_ago_in_words(craft.created_at) %> ago</td>
-          <td class="text-right">
-            <%= link_to 'Open in workshop', root_path(from: craft.id), class: 'btn btn-default btn-xs' %>
-            <%= button_to 'Delete', craft_path(craft), method: :delete, form_class: 'inline-form',
-                          class: 'btn btn-danger btn-xs', data: { confirm: "Delete “#{craft.title}”?" } %>
-          </td>
+          <td><%= link_to title, latest %></td>
+          <td><%= truncate(latest.output, length: 60) %></td>
+          <td><%= link_to versions.size, history_path(title: title), aria: { label: "#{versions.size} versions of #{title}" } %></td>
+          <td><%= time_ago_in_words(latest.created_at) %> ago</td>
         </tr>
       <% end %>
     </tbody>

@@ -36,4 +36,10 @@ class CraftTest < ActiveSupport::TestCase
     refute craft.valid?
     assert_match(/unknown operation/, craft.errors[:pipeline].first)
   end
+
+  test 'saved versions are immutable' do
+    craft = Craft.create!(title: 'Fixed', input: 'a', pipeline: pipeline)
+    assert_raises(ActiveRecord::ReadOnlyRecord) { craft.update!(input: 'b') }
+    assert_equal 'a', craft.reload.input
+  end
 end

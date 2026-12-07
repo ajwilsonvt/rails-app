@@ -7,10 +7,11 @@ demos = [
   ['Quoted', 'measure twice, cut once', [[:prepend, "“"], [:append, "”"]]]
 ]
 
+# A second version of one text, so version comparison has something to show.
+demos << ['Quoted', 'measure twice, then cut once', [[:titlecase], [:prepend, "“"], [:append, "”"]]]
+
 demos.each do |title, input, steps|
   pipeline = steps.inject(StringCraft::Pipeline.new) { |p, (name, argument)| p.add(name, argument) }
-  Craft.find_or_create_by!(title: title) do |craft|
-    craft.input = input
-    craft.pipeline = pipeline.to_h
-  end
+  next if Craft.exists?(title: title, input: input)
+  Craft.create!(title: title, input: input, pipeline: pipeline.to_h)
 end

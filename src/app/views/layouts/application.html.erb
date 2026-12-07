@@ -5,47 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= content_for?(:title) ? "#{yield(:title)} · String Workshop" : 'String Workshop' %></title>
     <%= csrf_meta_tags %>
-    <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
-    <%= javascript_include_tag 'application', 'data-turbolinks-track': 'reload' %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag 'application' %>
+    <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <nav class="navbar navbar-default navbar-static-top">
-      <div class="container">
-        <div class="navbar-header">
-          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#main-nav" aria-expanded="false">
-            <span class="sr-only">Toggle navigation</span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-          </button>
-          <%= link_to root_path, class: 'navbar-brand' do %>
-            <span class="glyphicon glyphicon-scissors" aria-hidden="true"></span> String Workshop
-          <% end %>
-        </div>
-        <div class="collapse navbar-collapse" id="main-nav">
-          <ul class="nav navbar-nav">
-            <%= nav_item 'Workshop', root_path %>
-            <%= nav_item 'Library', crafts_path %>
-            <%= nav_item 'Compare', compare_path %>
-          </ul>
-          <ul class="nav navbar-nav navbar-right">
-            <%= nav_item 'About', about_path %>
-            <%= nav_item 'Contact', contact_path %>
-          </ul>
-        </div>
-      </div>
-    </nav>
+    <header>
+      <nav aria-label="Main">
+        <%= nav_item 'Workshop', root_path %>
+        <%= nav_item 'Library', crafts_path %>
+        <%= nav_item 'Compare', compare_path %>
+        <%= nav_item 'About', about_path %>
+        <%= nav_item 'Contact', contact_path %>
+      </nav>
+      <button type="button" data-theme-toggle hidden>Theme</button>
+    </header>
 
-    <main class="container">
-      <% flash.each do |type, message| %>
-        <div class="alert alert-<%= type == 'alert' ? 'danger' : 'success' %>" role="status"><%= message %></div>
+    <main>
+      <% flash.each do |_type, message| %>
+        <p class="panel" role="status"><%= message %></p>
       <% end %>
       <%= yield %>
     </main>
-
-    <footer class="container site-footer text-muted">
-      <small>String Workshop · built on the string_craft gem</small>
-    </footer>
   </body>
 </html>

@@ -32,6 +32,16 @@ StringCraft::Pipeline.from_h(pipeline.to_h) == pipeline  # => true
 | `reverse`   | none         | reverses grapheme clusters, so emoji stay whole |
 | `truncate`  | count (≤ 10,000) | shortens to N graphemes with an ellipsis    |
 
+## Comparing texts
+
+```ruby
+diff = StringCraft::Diff.new('colour', 'color')
+diff.edits.map { |e| [e.kind, e.text] }  # => [[:keep, "colo"], [:delete, "u"], [:keep, "r"]]
+diff.summary                              # => "1 character removed."
+```
+
+Short texts are compared by grapheme cluster and long ones by line. Texts over 100,000 characters raise `DiffTooLarge`, and very different texts fall back to coarser output with a note.
+
 ## Guarantees
 
 - **Immutable:** every `Pipeline` method returns a new pipeline.

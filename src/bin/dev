@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command local launch: prepares env, gems and database, then starts the
+# One-command local launch: installs gems, prepares the database, starts the
 # server and opens the browser. Usage: bin/dev [--dry-run]
 set -euo pipefail
 
@@ -12,13 +12,6 @@ run() {
   if [ "$DRY_RUN" = false ]; then "$@"; fi
 }
 
-if [ ! -f .env ]; then
-  echo "Creating .env with a fresh SECRET_KEY_BASE (git-ignored)"
-  if [ "$DRY_RUN" = false ]; then
-    umask 077
-    printf 'SECRET_KEY_BASE=%s\nPORT=3000\n' "$(ruby -rsecurerandom -e 'print SecureRandom.hex(64)')" > .env
-  fi
-fi
 if [ -f .env ]; then
   set -a
   # shellcheck disable=SC1091
@@ -28,11 +21,7 @@ fi
 PORT="${PORT:-3000}"
 
 bundle check >/dev/null 2>&1 || run bundle install
-if [ -f db/development.sqlite3 ]; then
-  run bin/rails db:migrate
-else
-  run bin/rails db:setup
-fi
+run bin/rails db:prepare
 
 URL="http://localhost:${PORT}"
 if [ "$DRY_RUN" = false ]; then

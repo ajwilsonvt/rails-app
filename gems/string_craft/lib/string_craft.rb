@@ -5,6 +5,8 @@ require 'string_craft/operations'
 require 'string_craft/registry'
 require 'string_craft/step'
 require 'string_craft/pipeline'
+require 'string_craft/myers'
+require 'string_craft/diff'
 
 # Composable, previewable, undoable string transformations.
 #

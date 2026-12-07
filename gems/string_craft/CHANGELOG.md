@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Added `StringCraft::Diff`: a bounded Myers diff over graphemes or lines with an explainable edit script.
+- Requires Ruby 3.2 or newer.
+
 ## 0.2.0
 
 - Renamed from `sample_gem` to `string_craft`.

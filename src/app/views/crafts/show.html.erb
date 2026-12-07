@@ -1,15 +1,16 @@
-<% content_for :title, @craft.title %>
-<div class="page-header">
-  <h1><%= @craft.title %> <small>saved <%= time_ago_in_words(@craft.created_at) %> ago</small></h1>
-</div>
+<% content_for :title, @craft.label %>
+<h1><%= @craft.label %></h1>
+<p class="muted">Saved <%= time_ago_in_words(@craft.created_at) %> ago</p>
 
 <%= render 'shared/preview', preview: @craft.preview %>
-<p class="lead output-line"><strong>Output:</strong> <%= visible_text(@craft.output) %></p>
+<p><strong>Output:</strong> <%= visible_text(@craft.output) %></p>
 
-<p>
-  <%= link_to 'Open in workshop', root_path(from: @craft.id), class: 'btn btn-primary' %>
-  <%= link_to 'Compare', compare_path(left: @craft.id), class: 'btn btn-default' %>
-  <%= link_to 'Back to library', crafts_path, class: 'btn btn-link' %>
-</p>
-<%= button_to 'Delete', craft_path(@craft), method: :delete, class: 'btn btn-danger btn-sm',
-              data: { confirm: "Delete “#{@craft.title}”?" } %>
+<div class="row">
+  <%= link_to 'Open in workshop', root_path(from: @craft.id) %>
+  <% if (previous = @craft.previous_version) %>
+    <%= link_to "Changes since v#{previous.version}", compare_path(left: previous.id, right: @craft.id) %>
+  <% end %>
+  <%= link_to 'All versions', history_path(title: @craft.title) %>
+  <%= button_to 'Delete this version', craft_path(@craft), method: :delete, class: 'danger',
+                form: { data: { confirm: "Delete “#{@craft.label}”?" } } %>
+</div>

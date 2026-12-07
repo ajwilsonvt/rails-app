@@ -1,6 +1,6 @@
 # How String Workshop works
 
-String Workshop is a Rails 5 app for building text transformations from small steps, such as *trim → title case → append "!"*. You can watch each stage, undo and redo, and save the result. This document explains the pieces worth studying: a local gem with a clean boundary, an immutable undoable pipeline, treating form state as untrusted, Unicode-correct text handling, and configuration that keeps secrets out of the repository.
+String Workshop is a Rails 8.1 app for building text transformations from small steps, such as *trim → title case → append "!"*. You can watch each stage, undo and redo, and save the result. This document explains the pieces worth studying: a local gem with a clean boundary, an immutable undoable pipeline, treating form state as untrusted, Unicode-correct text handling, and configuration that keeps secrets out of the repository.
 
 ## 1. A local gem with a hard boundary
 
@@ -80,19 +80,32 @@ text.scan(/\X/).reverse.join
 
 Truncation counts graphemes too, and never cuts through a cluster. The comparison page shows why the distinction matters by reporting three different lengths for each text: graphemes, code points, and UTF-8 bytes. For `"é"` written as `e` plus U+0301, they are 1, 2, and 3.
 
-## 6. Secrets come from the environment
+## 6. Versions that never change
 
-Signed cookies need a `secret_key_base`. The repository tracks none:
+Saving under an existing title adds the next version. A saved row cannot be updated, so a comparison made today means the same thing later; deleting a version is still allowed. The version number is assigned on create, and a unique index on `(title, version)` rejects the loser of two simultaneous saves.
 
-- `config/secrets.yml` reads `ENV["SECRET_KEY_BASE"]` in development and production. The test environment uses an obviously fake constant that protects nothing.
-- `config/initializers/required_env.rb` fails at boot with a named error if the key is missing or shorter than 64 characters, instead of failing later with a confusing cookie error.
-- `bin/dev` creates a git-ignored `.env` on first run, with a fresh key from `SecureRandom.hex(64)` and owner-only permissions. It exports the file into the environment, installs gems, prepares the database, opens the browser, and starts the server. `--dry-run` prints each step without running it.
-- `.env.example` documents every variable with a placeholder value.
+Rows saved by the earlier release are numbered by the migration, oldest first within each title. The migration only adds a column and an index, so it reverses cleanly.
 
-Local SQLite databases and `.env` are git-ignored, so a clone never contains anyone's data or keys.
+## 7. A diff that cannot run away
 
-## 7. How it's tested
+`StringCraft::Diff` uses **Myers' O(ND) algorithm**, whose cost depends on D, the number of insertions and deletions. Similar texts are fast however long they are; unrelated ones are the expensive case, so the engine is bounded in three steps:
 
-- **Gem unit tests (Minitest)** cover every operation, including combining marks and ZWJ emoji, plus pipeline undo/redo/branching, immutability, serialization round trips, and a table of hostile `from_h` inputs.
-- **Model and service tests** cover output recomputation, validation, tampered pipelines, and argument errors becoming user-facing messages.
-- **Integration tests** drive real HTTP requests through the router: build → undo → redo → save → library → reopen → delete, plus compare, empty states, escaping, and CSRF.
+1. Texts of up to 2,000 grapheme clusters are compared by cluster, so an emoji or accented letter is never half-changed.
+2. Longer texts, or ones needing more than 1,000 edits, are compared by line, with a note saying why.
+3. If even lines exceed the cap, one text is shown replacing the other.
+
+Anything over 100,000 characters is refused. The result is an edit script of keep, insert and delete runs with positions, plus a one-line summary. The page renders changes with `<ins>` and `<del>`, underline and strike-through, and spoken labels, so nothing depends on color.
+
+A test compares the engine with a brute-force longest-common-subsequence on 300 random pairs, which is how "shortest edit script" is checked rather than assumed.
+
+## 8. Secrets and browser policy
+
+No key is tracked. In development and test, Rails generates a local one under the git-ignored `tmp/`. Production must be given `SECRET_KEY_BASE` and fails at boot with a named error if it is missing or short. The Content-Security-Policy allows this origin only, with a nonce for the import map. Typed text is filtered from the logs. The JavaScript is progressive enhancement: theme choice, delete confirmation and hiding the unused argument field.
+
+Ruby 3.4 was chosen over the newer 4.0 line for its longer record with Rails 8.1.
+
+## 9. How it's tested
+
+- **Gem tests (Minitest)** cover every operation, the pipeline, serialization, and the diff on combining marks, ZWJ emoji, right-to-left text, long input and both fallbacks.
+- **Model and service tests** cover output recomputation, immutability and tampered pipelines.
+- **Integration tests** drive HTTP requests: build, save, version, compare, escaping and CSRF.

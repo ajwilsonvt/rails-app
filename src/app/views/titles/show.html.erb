@@ -1,0 +1,14 @@
+<% content_for :title, "History of #{@title}" %>
+<h1>History of <%= @title %></h1>
+
+<ol reversed>
+  <% @versions.reverse.each do |craft| %>
+    <li value="<%= craft.version %>" class="panel">
+      <p><%= link_to "Version #{craft.version}", craft %> · <%= time_ago_in_words(craft.created_at) %> ago</p>
+      <p><%= visible_text(craft.output) %></p>
+      <% if (previous = craft.previous_version) %>
+        <%= link_to "Changes since v#{previous.version}", compare_path(left: previous.id, right: craft.id) %>
+      <% end %>
+    </li>
+  <% end %>
+</ol>
